@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do I walk by the forecast? — DSA 210</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+:root{--bg:#fcfcfb;--card:#ffffff;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--line:#e6e5e1;
+--blue:#2a78d6;--blue-l:#b7d3f6;--orange:#eb6834;--aqua:#1baf7a}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1a19;--card:#232321;--ink:#f0efec;--ink2:#c3c2b7;--muted:#8f8e88;--line:#3a3a37;
+--blue:#3987e5;--blue-l:#24466f;--orange:#d95926;--aqua:#199e70}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:34px;line-height:1.15;margin:0 0 8px}h2{font-size:22px;margin:48px 0 6px}
+.lead{color:var(--ink2);font-size:18px;max-width:720px}.sub{color:var(--ink2);margin:0 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:28px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.tile .v{font-size:30px;font-weight:700}.tile .l{color:var(--ink2);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.calc label{display:block;font-size:14px;color:var(--ink2);margin:10px 0 4px}
+.calc select,.calc input{width:100%}.out{text-align:center}.out .v{font-size:52px;font-weight:700;color:var(--orange)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--ink2);font-weight:600}th.n{text-align:right}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--ink2)}footer{margin-top:60px;color:var(--muted);font-size:13px}
+@media(max-width:700px){.calc{grid-template-columns:1fr}h1{font-size:27px}}
+</style>
+</head>
+<body><main>
+<p class="sub">DSA 210 · İlayda Çaygöz · Apple Health × Open-Meteo · Nov 2025 – Nov 2026</p>
+<h1>Do I walk by the forecast — or by the weather?</h1>
+<p class="lead">One year of my iPhone step counts, matched with the rain forecast issued the day before and the rain that actually fell at Sabancı University.</p>
+<div class="tiles" id="tiles"></div>
+
+<h2>The year</h2><p class="sub">Daily steps, 7-day average, and rainy days. Hover any day.</p>
+<div class="card"><div id="c-year" style="height:340px"></div></div>
+
+<h2>Forecast vs reality</h2>
+<p class="sub">Effect of a 10 mm rain day on my steps, controlling for weekday, holidays, term, phone and temperature. When both are in one model, only the <b>forecast</b> keeps its effect.</p>
+<div class="card"><div id="c-coef" style="height:300px"></div></div>
+
+<h2>Try it: how much will I walk tomorrow?</h2>
+<p class="sub">A small regression model fitted on my year. Change the inputs and see the predicted median steps.</p>
+<div class="card calc">
+ <div>
+  <label for="i-dow">Day of week</label><select id="i-dow"></select>
+  <label for="i-term">Period</label><select id="i-term"><option value="classes">Classes</option><option value="midterms">Midterm weeks</option><option value="finals">Final-exam weeks</option><option value="brk">Break</option></select>
+  <label for="i-rain">Forecast rain: <b id="o-rain"></b></label><input id="i-rain" type="range" min="0" max="25" step="0.5" value="0">
+  <label for="i-temp">Forecast temperature: <b id="o-temp"></b></label><input id="i-temp" type="range" min="-2" max="32" step="1" value="15">
+ </div>
+ <div class="out"><div class="note">typical (median) steps</div><div class="v" id="o-pred"></div><div class="note" id="o-diff"></div></div>
+</div>
+
+<h2>Four kinds of days</h2><p class="sub">Median steps with 95% bootstrap intervals. Only 6 "false alarm" days, so that interval is wide.</p>
+<div class="card"><div id="c-scen" style="height:300px"></div></div>
+
+<h2>Can the forecast predict tomorrow?</h2>
+<p class="sub">Walk-forward validation: every month is predicted by a model trained only on earlier days.</p>
+<div class="card"><table id="t-model"></table></div>
+<p class="note" id="model-note"></p>
+
+<h2>Honest limits</h2>
+<ul class="note">
+<li>iPhone only counts steps when it's in my pocket. 3 days under 300 steps were excluded from the tests.</li>
+<li>The weather is a single grid point (Sabancı, Tuzla). On days I was elsewhere in Istanbul, the local weather may have differed.</li>
+<li>"Forecast" means the Open-Meteo model run issued ~24 h earlier. It is not necessarily the exact app I looked at.</li>
+<li>Forecast and actual rain are strongly correlated (r = <span id="r-corr"></span>). The forecast-vs-actual difference points one way but is not conclusive at 95%.</li>
+<li>One year, one person: these are findings about me, not about people in general.</li>
+</ul>
+<footer>Code, data and full report: <a href="https://github.com/ilaydacaygoz/dsa210-steps-vs-forecast">github.com/ilaydacaygoz/dsa210-steps-vs-forecast</a></footer>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent),R=D.R,days=D.days;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={ink:css('--ink'),ink2:css('--ink2'),line:css('--line'),blue:css('--blue'),bl:css('--blue-l'),or:css('--orange'),aq:css('--aqua'),card:css('--card')};
+const fmt=x=>Math.round(x).toLocaleString('en-US');
+const base={paper_bgcolor:C.card,plot_bgcolor:C.card,font:{color:C.ink2,family:'system-ui'},margin:{l:60,r:20,t:10,b:40},
+ xaxis:{gridcolor:C.line,zeroline:false},yaxis:{gridcolor:C.line,zeroline:false},hoverlabel:{bgcolor:C.card,font:{color:C.ink}},
+ legend:{orientation:'h',y:1.12,x:0}};
+const cfg={displayModeBar:false,responsive:true};
+const pct=b=>100*(Math.exp(b)-1);
+
+// tiles
+const H2=R.H2,M=R.model.scores;
+const tiles=[[`${pct(H2.beta_fc_alone*Math.log1p(10)).toFixed(0)}%`,'fewer steps on a day forecast to get 10 mm of rain'],
+ [`${pct(H2.beta_act_both*Math.log1p(10)).toFixed(0)}%`,'effect of the actual rain once the forecast is accounted for'],
+ [`${(R.rain_forecast_accuracy*100).toFixed(0)}%`,'of days the day-ahead rain forecast was right'],
+ [fmt(R.median_steps),'median steps per day']];
+document.getElementById('tiles').innerHTML=tiles.map(t=>`<div class="tile"><div class="v">${t[0]}</div><div class="l">${t[1]}</div></div>`).join('');
+document.getElementById('r-corr').textContent=H2.fc_act_corr.toFixed(2);
+
+// year chart
+const x=days.map(d=>d.d),s=days.map(d=>d.s);
+const roll=s.map((_,i)=>{const w=s.slice(Math.max(0,i-3),i+4);return w.reduce((a,b)=>a+b,0)/w.length});
+const rainy=days.filter(d=>d.ra>=1);
+Plotly.newPlot('c-year',[
+ {type:'bar',x,y:s,name:'Daily steps',marker:{color:C.bl},customdata:days.map(d=>[d.w,d.rf,d.ra,d.t]),
+  hovertemplate:'<b>%{x|%d %b %Y}</b> (%{customdata[0]})<br>%{y:,} steps<br>forecast rain %{customdata[1]} mm · actual %{customdata[2]} mm<br>%{customdata[3]} °C<extra></extra>'},
+ {type:'scatter',mode:'lines',x,y:roll,name:'7-day average',line:{color:C.blue,width:2},hoverinfo:'skip'},
+ {type:'scatter',mode:'markers',x:rainy.map(d=>d.d),y:rainy.map(_=>-900),name:'Rainy day (≥1 mm)',marker:{symbol:'line-ns-open',size:9,color:C.or,line:{width:2}},hoverinfo:'skip'}
+],{...base,bargap:0.05,yaxis:{...base.yaxis,title:'steps'}},cfg);
+
+// coefficient chart
+const k=Math.log1p(10),CI=H2.hac_ci,co=[['Forecast rain (alone)',H2.beta_fc_alone,CI.fc_alone,C.or],['Actual rain (alone)',H2.beta_act_alone,CI.act_alone,C.blue],
+ ['Forecast rain (both in model)',H2.beta_fc_both,CI.fc_both,C.or],['Actual rain (both in model)',H2.beta_act_both,CI.act_both,C.blue]];
+Plotly.newPlot('c-coef',[{type:'scatter',mode:'markers',
+ x:co.map(c=>pct(c[1]*k)),y:co.map(c=>c[0]),marker:{size:13,color:co.map(c=>c[3]),symbol:['circle','circle','circle-open','circle-open'],line:{width:3,color:co.map(c=>c[3])}},
+ error_x:{type:'data',symmetric:false,array:co.map(c=>pct(c[2][1]*k)-pct(c[1]*k)),arrayminus:co.map(c=>pct(c[1]*k)-pct(c[2][0]*k)),color:C.ink2,thickness:1.5,width:0},
+ hovertemplate:'%{y}: %{x:.0f}%<extra></extra>'}],
+ {...base,margin:{l:210,r:20,t:10,b:45},xaxis:{...base.xaxis,type:'linear',ticksuffix:'%',title:'% change in steps on a 10 mm rain day (95% CI)',zeroline:true,zerolinecolor:C.ink2},yaxis:{...base.yaxis,type:'category',autorange:'reversed'}},cfg);
+
+// what-if
+const P=R.whatif.params,TM=R.whatif.temp_mean,SM=R.whatif.smearing;
+const dows=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+document.getElementById('i-dow').innerHTML=dows.map(d=>`<option ${d==='Wed'?'selected':''}>${d}</option>`).join('');
+function predict(dow,term,rain,temp){const tc=temp-TM;let y=P['Intercept']+(P[`C(dow)[T.${dow}]`]||0)+(P[term]||0)
+ +P['fc_rain_log']*Math.log1p(rain)+P['temp_c']*tc+P['I(temp_c ** 2)']*tc*tc;return Math.exp(y)}
+function upd(){const dow=document.getElementById('i-dow').value,term=document.getElementById('i-term').value,
+ rain=+document.getElementById('i-rain').value,temp=+document.getElementById('i-temp').value;
+ document.getElementById('o-rain').textContent=rain+' mm';document.getElementById('o-temp').textContent=temp+' °C';
+ const p=predict(dow,term,rain,temp),p0=predict(dow,term,0,temp);
+ document.getElementById('o-pred').textContent=fmt(p);
+ document.getElementById('o-diff').textContent=rain>0?`${fmt(p0-p)} fewer than a dry forecast`:'dry forecast';}
+['i-dow','i-term','i-rain','i-temp'].forEach(i=>document.getElementById(i).addEventListener('input',upd));upd();
+
+// scenarios
+const S=R.scenarios;
+Plotly.newPlot('c-scen',[{type:'scatter',mode:'markers',x:S.map(r=>r.median),y:S.map(r=>r.scenario.replace(' · ','<br>')),
+ marker:{size:13,color:S.map(r=>r.scenario.startsWith('forecast rain')?C.or:C.blue)},
+ error_x:{type:'data',symmetric:false,array:S.map(r=>r.hi-r.median),arrayminus:S.map(r=>r.median-r.lo),color:C.ink2,thickness:1.5,width:0},
+ customdata:S.map(r=>[r.n,r.lo,r.hi]),hovertemplate:'%{x:,} steps (n=%{customdata[0]})<br>95% CI %{customdata[1]:,}–%{customdata[2]:,}<extra></extra>'}],
+ {...base,margin:{l:160,r:20,t:10,b:45},xaxis:{...base.xaxis,type:'linear',title:'median steps (95% bootstrap CI)',range:[0,Math.max(...S.map(r=>r.hi))*1.05]},yaxis:{...base.yaxis,type:'category',autorange:'reversed'}},cfg);
+
+// model table
+const rows=Object.entries(M).sort((a,b)=>a[1].MAE-b[1].MAE);
+document.getElementById('t-model').innerHTML='<tr><th>Model</th><th class="n">MAE (steps)</th><th class="n">median error %</th></tr>'+
+ rows.map(([n,v])=>`<tr><td>${n}</td><td class="n">${fmt(v.MAE)}</td><td class="n">${v.MAPE_median.toFixed(0)}%</td></tr>`).join('');
+const cmp=R.model.comparisons['LightGBM: forecast vs no weather'];
+document.getElementById('model-note').textContent=`Tested on ${R.model.n_test_days} days. Adding the forecast lowers LightGBM's error by ${fmt(-cmp.mean_diff)} steps/day (better in ${(cmp.p_better*100).toFixed(0)}% of block-bootstrap resamples). Daily steps stay hard to predict: life is noisier than weather.`;
+</script>
+</body></html>

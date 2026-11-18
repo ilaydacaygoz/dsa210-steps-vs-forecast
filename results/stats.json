@@ -1,0 +1,346 @@
+{
+  "n_days": 365,
+  "n_analysis": 362,
+  "n_low_carry": 3,
+  "median_steps": 5136.0,
+  "mean_steps": 5632.5458268320845,
+  "scenario_counts": {
+    "forecast dry · stayed dry": 248,
+    "forecast rain · it rained": 71,
+    "forecast dry · it rained": 40,
+    "forecast rain · stayed dry": 6
+  },
+  "rain_days_actual": 111,
+  "rain_days_forecast": 77,
+  "rain_forecast_accuracy": 0.873972602739726,
+  "weekday_median": {
+    "Mon": 4626.0,
+    "Tue": 5184.0,
+    "Wed": 5915.0,
+    "Thu": 5463.0,
+    "Fri": 5274.0,
+    "Sat": 5036.0,
+    "Sun": 4880.0
+  },
+  "H1": {
+    "median_rainy": 4780.5,
+    "median_dry": 5369.5,
+    "n_rainy": 108,
+    "n_dry": 254,
+    "mannwhitney_p": 0.005393025329548461,
+    "effect_pct": -25.86003451102936,
+    "ci_pct": [
+      -37.83906395724285,
+      -11.572527174866698
+    ],
+    "p": 0.0008753453780977606
+  },
+  "H2": {
+    "r2_controls": 0.06035650239277457,
+    "r2_forecast": 0.11655038797657347,
+    "r2_actual": 0.10078275485540622,
+    "r2_both": 0.11670669555616675,
+    "aic_forecast": 873.4218667672145,
+    "aic_actual": 879.8257913402,
+    "beta_fc_alone": -0.26719072935418725,
+    "p_fc_alone": 7.310059536332434e-07,
+    "beta_act_alone": -0.2077376202305032,
+    "p_act_alone": 6.120342279829686e-05,
+    "beta_fc_both": -0.24716391568646023,
+    "p_fc_both": 0.014804653990439441,
+    "beta_act_both": -0.022446899719282338,
+    "p_act_both": 0.8069249029780968,
+    "boot_ci_fc": [
+      -0.46687783020383056,
+      -0.03264454026188482
+    ],
+    "boot_ci_act": [
+      -0.20370986330517094,
+      0.1825487152194752
+    ],
+    "boot_diff_ci": [
+      -0.6312689255503977,
+      0.1460838622972115
+    ],
+    "boot_p_fc_more_negative": 0.8725,
+    "pct_per_doubling_fc": -16.90639983275434,
+    "pct_10mm_fc": -47.30741207168464,
+    "pct_10mm_act": -39.233592475969324,
+    "hac_ci": {
+      "fc_alone": [
+        -0.3729227244411953,
+        -0.16145873426717922
+      ],
+      "act_alone": [
+        -0.30932091097662284,
+        -0.1061543294843836
+      ],
+      "fc_both": [
+        -0.4459361681332803,
+        -0.04839166323964017
+      ],
+      "act_both": [
+        -0.20246331779183696,
+        0.15756951835327226
+      ]
+    },
+    "fc_act_corr": 0.8317470533840841
+  },
+  "scenarios": [
+    {
+      "scenario": "forecast dry · stayed dry",
+      "median": 5388.0,
+      "lo": 4818.0,
+      "hi": 5940.0,
+      "n": 248
+    },
+    {
+      "scenario": "forecast dry · it rained",
+      "median": 4864.0,
+      "lo": 3703.0,
+      "hi": 6480.0,
+      "n": 40
+    },
+    {
+      "scenario": "forecast rain · it rained",
+      "median": 4653.0,
+      "lo": 3180.0,
+      "hi": 5475.0,
+      "n": 68
+    },
+    {
+      "scenario": "forecast rain · stayed dry",
+      "median": 4752.0,
+      "lo": 2822.0,
+      "hi": 10736.0,
+      "n": 6
+    }
+  ],
+  "H3": {
+    "shapley_r2": {
+      "Calendar": 0.048252837121500004,
+      "Weather (forecast)": 0.06833487407985836,
+      "Device": 0.0035622511248752744
+    },
+    "total_r2": 0.12014996232623365,
+    "F_Calendar": 1.7231653249402406,
+    "p_Calendar": 0.07415703991365138,
+    "F_Weather (forecast)": 6.277490253167428,
+    "p_Weather (forecast)": 6.921570775338969e-05,
+    "F_Device": 0.12173759151073149,
+    "p_Device": 0.7273697456720642
+  },
+  "temperature": {
+    "bins": [
+      {
+        "act_temp_mean": "<5",
+        "median": 4374.0,
+        "size": 19
+      },
+      {
+        "act_temp_mean": "5–10",
+        "median": 4754.5,
+        "size": 78
+      },
+      {
+        "act_temp_mean": "10–15",
+        "median": 6101.0,
+        "size": 79
+      },
+      {
+        "act_temp_mean": "15–20",
+        "median": 5062.0,
+        "size": 63
+      },
+      {
+        "act_temp_mean": "20–25",
+        "median": 5688.0,
+        "size": 67
+      },
+      {
+        "act_temp_mean": ">25",
+        "median": 4494.5,
+        "size": 56
+      }
+    ],
+    "b_lin": -0.015470750272935305,
+    "p_lin": 0.1050832275213424,
+    "b_quad": -0.0020315743073269776,
+    "p_quad": 0.028233707159757686,
+    "optimum_c": 12.503290811207858
+  },
+  "robustness": {
+    "include_low_carry": -0.31255010398408195,
+    "binary_rain_fc_alone_pct": -30.02647792912535,
+    "binary_rain_act_alone_pct": -25.86003451102936,
+    "rain_hours_fc_beta": -0.04992787041731529,
+    "rain_hours_act_beta": -0.043962669111623415,
+    "new_phone_effect_pct": -10.514500532446913,
+    "new_phone_p": 0.3951194823809423,
+    "perm_p_forecast": 0.0
+  },
+  "H4": {
+    "n_days": {
+      "classes": 166,
+      "break": 133,
+      "midterms": 42,
+      "finals": 21
+    },
+    "median_steps": {
+      "break": 5184.0,
+      "classes": 5413.0,
+      "finals": 4928.0,
+      "midterms": 4754.0
+    },
+    "midterms": {
+      "pct": -7.434251503155176,
+      "ci": [
+        -24.54245244967358,
+        13.552826363279591
+      ],
+      "p": 0.4587332366143443
+    },
+    "finals": {
+      "pct": 3.260660196636378,
+      "ci": [
+        -28.77839156297649,
+        49.71248443053027
+      ],
+      "p": 0.8655611987611069
+    },
+    "brk": {
+      "pct": 9.056908259203155,
+      "ci": [
+        -12.900578715428567,
+        36.54980783624357
+      ],
+      "p": 0.4497436570134895
+    },
+    "weekday_median_exam": 5022.5,
+    "weekday_median_classes": 5435.0,
+    "exam_combined_pct": -4.410017375395093,
+    "exam_perm_p_two_sided": 0.774,
+    "rain10_fc_pct": -47.30741207168464
+  },
+  "H2b_anticipation": {
+    "n_dry_mornings": 237,
+    "n_fc_rain": 16,
+    "n_fc_dry": 221,
+    "median_am_fc_rain": 277.0,
+    "median_am_fc_dry": 605.0,
+    "effect_pct": -27.714540860140946,
+    "ci_pct": [
+      -66.0545717446008,
+      53.929052352702065
+    ],
+    "p": 0.4000403161881202
+  },
+  "whatif": {
+    "params": {
+      "Intercept": 8.518064653429466,
+      "C(dow)[T.Mon]": -0.11833112527737019,
+      "C(dow)[T.Sat]": -0.0023710812791543565,
+      "C(dow)[T.Sun]": -0.05843814033241397,
+      "C(dow)[T.Thu]": 0.14874826252353993,
+      "C(dow)[T.Tue]": 0.06861537840510001,
+      "C(dow)[T.Wed]": 0.20702681340964318,
+      "fc_rain_log": -0.27833879341593143,
+      "temp_c": -0.021014084634035136,
+      "I(temp_c ** 2)": -0.002471657917509428,
+      "midterms": -0.03174095259154405,
+      "finals": 0.13912221740850866,
+      "brk": 0.18576807687384883
+    },
+    "temp_mean": 16.310867579908674,
+    "smearing": 1.285220749690175
+  },
+  "model": {
+    "n_test_days": 185,
+    "test_start": "2026-05-17",
+    "scores": {
+      "Baseline: yesterday": {
+        "MAE": 4009.2864864864864,
+        "MedAE": 3496.0,
+        "MAPE_median": 67.18092566619916
+      },
+      "Baseline: last-7-day mean": {
+        "MAE": 2976.430888030888,
+        "MedAE": 2706.571428571428,
+        "MAPE_median": 48.15857377433732
+      },
+      "Baseline: same weekday last week": {
+        "MAE": 3906.6486486486488,
+        "MedAE": 3410.0,
+        "MAPE_median": 71.11970869367319
+      },
+      "Ridge · No weather": {
+        "MAE": 2867.2810612797257,
+        "MedAE": 2463.740564535593,
+        "MAPE_median": 47.453696696268345
+      },
+      "Ridge · Forecast weather": {
+        "MAE": 2856.596569640685,
+        "MedAE": 2460.274254848121,
+        "MAPE_median": 47.086157142109755
+      },
+      "Ridge · Actual weather (oracle)": {
+        "MAE": 2856.13814714224,
+        "MedAE": 2549.459058042034,
+        "MAPE_median": 46.17273736151714
+      },
+      "LightGBM · No weather": {
+        "MAE": 3227.5093772333917,
+        "MedAE": 2809.7830041478173,
+        "MAPE_median": 56.41869246854895
+      },
+      "LightGBM · Forecast weather": {
+        "MAE": 3005.707068159275,
+        "MedAE": 2627.0953583636947,
+        "MAPE_median": 46.63649800453983
+      },
+      "LightGBM · Actual weather (oracle)": {
+        "MAE": 3123.8008900575965,
+        "MedAE": 2703.1302232301173,
+        "MAPE_median": 51.74402912303114
+      }
+    },
+    "comparisons": {
+      "Ridge: forecast vs no weather": {
+        "mean_diff": -10.68449163904108,
+        "ci": [
+          -94.34875659074748,
+          68.47642633611916
+        ],
+        "p_better": 0.573
+      },
+      "Ridge: forecast vs actual": {
+        "mean_diff": 0.4584224984454153,
+        "ci": [
+          -62.07115501510271,
+          59.167714981655834
+        ],
+        "p_better": 0.5254
+      },
+      "LightGBM: forecast vs no weather": {
+        "mean_diff": -221.80230907411598,
+        "ci": [
+          -461.6872865115273,
+          31.34670891822455
+        ],
+        "p_better": 0.9566
+      }
+    },
+    "shap_top": {
+      "forecast rain (mm)": 0.1404,
+      "7-day avg steps": 0.1328,
+      "steps yesterday": 0.1042,
+      "same weekday last week": 0.0953,
+      "weekday (all 7)": 0.0926,
+      "forecast wind": 0.0796,
+      "forecast cloud": 0.0742,
+      "forecast temp (distance from 15°C)": 0.0557,
+      "forecast temperature": 0.055,
+      "forecast rain hours": 0.0531
+    }
+  }
+}
