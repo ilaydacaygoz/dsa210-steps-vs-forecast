@@ -1,0 +1,12 @@
+pandas>=2.2
+numpy>=1.26
+matplotlib>=3.8
+scipy>=1.11
+statsmodels>=0.14
+scikit-learn>=1.4
+lightgbm>=4.3
+shap>=0.45
+holidays>=0.50
+nbformat
+nbconvert
+ipykernel
