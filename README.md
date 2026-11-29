@@ -13,7 +13,7 @@ One year of my own iPhone step counts (Nov 2025 – Nov 2026), matched day by da
 | | Finding |
 |---|---|
 | 🌧️ **Rain matters** | On rainy days (≥1 mm) I walk **26% less** (95% CI 12–38%, p = 0.001), after controlling for weekday, holidays, exam periods and temperature. |
-| 🔮 **The forecast matters more than the rain** | With both in one model, *forecast* rain keeps its effect (-45% on a 10 mm day, p = 0.015) while *actual* rain drops to **-5%** (p = 0.81). I seem to plan my day around what the app says. |
+| 🔮 **The forecast seems to matter more than the rain** | With both in one model, *forecast* rain keeps its effect (-45% on a 10 mm day, p = 0.015) while *actual* rain drops to **-5%** (p = 0.81). This points to me planning my day around what the app says, but the two effects are not significantly different from each other (see 4.3). |
 | 📚 **Exams matter less than rain** | Midterm weeks: -7% (p = 0.46), final weeks: +3% (p = 0.87). A 10 mm rain forecast (-47%) has a far bigger effect than an exam week. |
 | 📅 **Weather > calendar** | Forecast weather explains more of my day-to-day variation (6.8% Shapley R²) than weekday + holidays + exam periods (4.8%). Together: only 12%. Most of what drives my steps isn't in this data. |
 | 🤖 **Prediction is hard** | Tonight's forecast lowers LightGBM's error for tomorrow by 222 steps/day, but the best model is still off by ~2,856 steps/day. |
@@ -35,6 +35,8 @@ Most "steps vs weather" projects ask *does rain reduce walking?* I asked a sharp
 | **Open-Meteo ERA5 archive** | what actually happened | same | hourly → daily (08–22 h) |
 | **My exam schedule** → `config/academic_calendar.csv` | midterm weeks (1–14 Dec 2025, 1–14 Apr 2026, 1–14 Nov 2026), final weeks (4–14 Jan 2026, 1–10 Jun 2026) | same | daily |
 | `holidays` package | Turkish public holidays | same | daily |
+
+**Dataset eligibility.** The dataset this project is built on is **my own Apple Health step record**. Weather, holidays and my exam calendar are only explanatory variables added to it.
 
 Weather grid point: Sabancı University, Tuzla (40.89 N, 29.38 E). Weather variables: precipitation, rain hours, temperature, apparent temperature, cloud cover, wind.
 
@@ -134,10 +136,10 @@ On 237 days with a dry morning (07–12), morning steps were 28% lower when rain
 
 Shapley R²: forecast weather 6.8%, calendar (weekday + holidays + exam periods) 4.8%, device 0.4%. Partial F-tests: weather block p = 0.0001, calendar block p = 0.074.
 
-### 4.7 Temperature: an inverted U
+### 4.7 Temperature: a rough inverted U
 ![Temperature](figures/06_temperature.png)
 
-The quadratic term is negative (p = 0.028, borderline), peaking around **13 °C**. Both cold days and hot summer days (>25 °C) mean fewer steps.
+The quadratic term is negative (p = 0.028), with a fitted peak around **13 °C**. Both cold days and hot summer days (>25 °C) mean fewer steps. The binned medians are bumpy (15–20 °C dips below 10–15 °C and 20–25 °C), so treat "inverted U" as a rough shape from one year of data.
 
 ## 5. Machine learning: predicting tomorrow from tonight
 
@@ -159,7 +161,7 @@ The quadratic term is negative (p = 0.028, borderline), peaking around **13 °C*
 
 - All learned models beat the naive "same as yesterday" baseline by 782–1,153 steps/day.
 - The forecast is about as useful as the oracle: knowing the forecast is roughly as good as knowing the real weather in advance.
-- Adding the forecast improves LightGBM by 222 steps/day (better in 96% of block-bootstrap resamples) and Ridge by 11 (not significant).
+- Adding the forecast improves LightGBM by 222 steps/day (better in 96% of block-bootstrap resamples, but the 95% interval [-462, +31] still includes 0) and Ridge by 11 (not significant).
 - Forecast rain is among the **most important features** in the LightGBM model (SHAP):
 
 ![SHAP](figures/09_shap_importance.png)

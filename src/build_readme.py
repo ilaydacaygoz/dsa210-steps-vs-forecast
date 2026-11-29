@@ -26,7 +26,7 @@ One year of my own iPhone step counts (Nov 2025 – Nov 2026), matched day by da
 | | Finding |
 |---|---|
 | 🌧️ **Rain matters** | On rainy days (≥1 mm) I walk **{abs(H1['effect_pct']):.0f}% less** (95% CI {abs(H1['ci_pct'][1]):.0f}–{abs(H1['ci_pct'][0]):.0f}%, p = {H1['p']:.3f}), after controlling for weekday, holidays, exam periods and temperature. |
-| 🔮 **The forecast matters more than the rain** | With both in one model, *forecast* rain keeps its effect ({pct(H2['beta_fc_both']*k):.0f}% on a 10 mm day, p = {H2['p_fc_both']:.3f}) while *actual* rain drops to **{pct(H2['beta_act_both']*k):.0f}%** (p = {H2['p_act_both']:.2f}). I seem to plan my day around what the app says. |
+| 🔮 **The forecast seems to matter more than the rain** | With both in one model, *forecast* rain keeps its effect ({pct(H2['beta_fc_both']*k):.0f}% on a 10 mm day, p = {H2['p_fc_both']:.3f}) while *actual* rain drops to **{pct(H2['beta_act_both']*k):.0f}%** (p = {H2['p_act_both']:.2f}). This points to me planning my day around what the app says, but the two effects are not significantly different from each other (see 4.3). |
 | 📚 **Exams matter less than rain** | Midterm weeks: {H4['midterms']['pct']:+.0f}% (p = {H4['midterms']['p']:.2f}), final weeks: {H4['finals']['pct']:+.0f}% (p = {H4['finals']['p']:.2f}). A 10 mm rain forecast ({H4['rain10_fc_pct']:+.0f}%) has a far bigger effect than an exam week. |
 | 📅 **Weather > calendar** | Forecast weather explains more of my day-to-day variation ({sh['Weather (forecast)']*100:.1f}% Shapley R²) than weekday + holidays + exam periods ({sh['Calendar']*100:.1f}%). Together: only {H3['total_r2']*100:.0f}%. Most of what drives my steps isn't in this data. |
 | 🤖 **Prediction is hard** | Tonight's forecast lowers LightGBM's error for tomorrow by {f(-cmpL['mean_diff'])} steps/day, but the best model is still off by ~{f(min(learned))} steps/day. |
@@ -48,6 +48,8 @@ Most "steps vs weather" projects ask *does rain reduce walking?* I asked a sharp
 | **Open-Meteo ERA5 archive** | what actually happened | same | hourly → daily (08–22 h) |
 | **My exam schedule** → `config/academic_calendar.csv` | midterm weeks (1–14 Dec 2025, 1–14 Apr 2026, 1–14 Nov 2026), final weeks (4–14 Jan 2026, 1–10 Jun 2026) | same | daily |
 | `holidays` package | Turkish public holidays | same | daily |
+
+**Dataset eligibility.** The dataset this project is built on is **my own Apple Health step record**. Weather, holidays and my exam calendar are only explanatory variables added to it.
 
 Weather grid point: Sabancı University, Tuzla (40.89 N, 29.38 E). Weather variables: precipitation, rain hours, temperature, apparent temperature, cloud cover, wind.
 
@@ -147,10 +149,10 @@ On {A['n_dry_mornings']} days with a dry morning (07–12), morning steps were {
 
 Shapley R²: forecast weather {sh['Weather (forecast)']*100:.1f}%, calendar (weekday + holidays + exam periods) {sh['Calendar']*100:.1f}%, device {sh['Device']*100:.1f}%. Partial F-tests: weather block p = {H3['p_Weather (forecast)']:.4f}, calendar block p = {H3['p_Calendar']:.3f}.
 
-### 4.7 Temperature: an inverted U
+### 4.7 Temperature: a rough inverted U
 ![Temperature](figures/06_temperature.png)
 
-The quadratic term is negative (p = {T['p_quad']:.3f}, borderline), peaking around **{T['optimum_c']:.0f} °C**. Both cold days and hot summer days (>25 °C) mean fewer steps.
+The quadratic term is negative (p = {T['p_quad']:.3f}), with a fitted peak around **{T['optimum_c']:.0f} °C**. Both cold days and hot summer days (>25 °C) mean fewer steps. The binned medians are bumpy (15–20 °C dips below 10–15 °C and 20–25 °C), so treat "inverted U" as a rough shape from one year of data.
 
 ## 5. Machine learning: predicting tomorrow from tonight
 
@@ -164,7 +166,7 @@ The quadratic term is negative (p = {T['p_quad']:.3f}, borderline), peaking arou
 
 - All learned models beat the naive "same as yesterday" baseline by {f(yb - max(learned))}–{f(yb - min(learned))} steps/day.
 - The forecast is about as useful as the oracle: knowing the forecast is roughly as good as knowing the real weather in advance.
-- Adding the forecast improves LightGBM by {f(-cmpL['mean_diff'])} steps/day (better in {cmpL['p_better']*100:.0f}% of block-bootstrap resamples) and Ridge by {f(-cmpR['mean_diff'])} (not significant).
+- Adding the forecast improves LightGBM by {f(-cmpL['mean_diff'])} steps/day (better in {cmpL['p_better']*100:.0f}% of block-bootstrap resamples, but the 95% interval [{cmpL['ci'][0]:.0f}, {cmpL['ci'][1]:+.0f}] still includes 0) and Ridge by {f(-cmpR['mean_diff'])} (not significant).
 - Forecast rain is among the **most important features** in the LightGBM model (SHAP):
 
 ![SHAP](figures/09_shap_importance.png)
